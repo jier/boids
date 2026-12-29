@@ -4,10 +4,12 @@ from config import (
     BOUNDARY_MARGIN,
     BOUNDARY_WEIGHT,
     COHESION_WEIGHT,
+    COMPOSITION,
     MAX_SPEED,
     PERCEPTION_RADIUS,
     SEPARATION_RADIUS,
     SEPARATION_WEIGHT,
+    SPEED_MULTS,
     VELOCITY_LOWER,
     VELOCITY_UPPER,
     POSITION_LOWER,
@@ -16,7 +18,7 @@ from config import (
 )
 import numpy as np
 from initialization import create_flock
-from animation import BoidsAnimation
+from matplotlib_visualizer import MatPlotlibVisualizer
 
 
 def main():
@@ -34,11 +36,14 @@ def main():
         separation=SEPARATION_RADIUS,
         max_speed=MAX_SPEED,
         boundary_margin=BOUNDARY_MARGIN,
-        boundary_weight=BOUNDARY_WEIGHT
+        boundary_weight=BOUNDARY_WEIGHT,
+        composition=COMPOSITION,
+        speed_mults=SPEED_MULTS
     )
-    animation = BoidsAnimation(flock=flock)
 
-    animation.run()
+    viz = MatPlotlibVisualizer(flock=flock)
+    viz.start()
+    viz.close()
 
 
 if __name__ == "__main__":

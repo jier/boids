@@ -1,3 +1,5 @@
+from turtle import speed
+
 import numpy as np
 from flock import Flock
 from boid import Boid
@@ -25,14 +27,40 @@ def create_flock(
         max_speed: float,
         boundary_weight: float,
         boundary_margin: int,
-        boid_type: str ="vanilla"):
+        composition: dict[str, int] | None,
+        speed_mults: dict[str, float] | None,
+        ):
     """Setup Flock of Boids sampled uniformly"""
+
+    if composition is None:
+        composition = {"vanilla": count}
+
+    assert sum(composition.values()) == count, "The composition cannot be more than the number of boid counts"
 
     positions = _sample_uniform(count=count,lower_limits=position_bounds[0], upper_limits=position_bounds[1])
     velocities = _sample_uniform(count=count, lower_limits=velocity_bounds[0],
         upper_limits=velocity_bounds[1])
-    boids  = [Boid(positions[:, i], velocities[:, i],
-        boid_type=boid_type, max_speed=max_speed, perception_radius=perception) for i in range(count)]
+
+
+    type_list: list[str] = []
+    for mode, n in composition.items():
+        type_list.extend([mode] * n)
+
+    np.random.shuffle(type_list) # interleave so spawn boids not in blocks
+
+    boids = []
+    for i in range(count):
+        mode = type_list[i]
+        mult = (speed_mults or {}).get(mode, 1.0)
+        boids.append(
+            Boid(positions[:, i],
+                velocities[:, i],
+                boid_type=mode,
+                max_speed=max_speed * mult,
+                perception_radius=perception)
+        )
+
+
     return Flock(boids=boids,
         bounds=bounds,
         sep_weight=sep_weight,

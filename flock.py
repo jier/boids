@@ -2,6 +2,7 @@ from collections import defaultdict
 
 import numpy as np
 from boid import Boid
+from config import CHASE_WEIGHT, FLEE_WEIGHT
 
 class Flock:
     def __init__(
@@ -58,7 +59,7 @@ class Flock:
 
     def _flocking_forces(self) -> np.ndarray:
         """Returns an (N, 2) array of net steering forces of boids.
-        Repeat all alignment, colision and separation in one loop instead of three different loops for each.
+        Repeat all alignment, collision and separation in one loop instead of three different loops for each.
         """
         grid = self._build_grid()
         n = len(self.boids)
@@ -73,33 +74,55 @@ class Flock:
                 diffs = boid.position - nbr_pos
                 dists = np.linalg.norm(diffs, axis=1)
 
-                sep_mask = dists < self.separation
-                flock_mask = (dists < self.perception ) & (dists > self.separation)
 
-                in_range = (dists < self.perception) & (dists > 0)
-                if not in_range.any():
-                    continue
+                # Same type of boids
+                same_idx = [k for k, j in enumerate(nbrs) if self.boids[j].mode == boid.mode]
+                if len(same_idx) > 0:
+                    d_s = dists[same_idx]
+                    diff_s = diffs[same_idx]
 
-                if sep_mask.any():
-                    sep = ( # Force fades to 0 at the edge of separation radius
-                        diffs[sep_mask] / (dists[sep_mask] + 1e-8)[:, None] *
-                        (1.0 - dists[sep_mask] / self.separation)[:, None]
+                    sep_mask = (d_s < self.separation ) &  (d_s > 0)
+                    flock_mask = (d_s < self.perception ) & (d_s > self.separation)
 
-                    ).sum(axis=0)
-                else:
-                    sep = np.zeros(2)
+                    in_range = (d_s < self.perception) & (d_s > 0)
 
-                # Alignment + cohesion: only from medium-distance boids (NOT the close ones)
-                if flock_mask.any():
-                    ali = (nbr_vel[flock_mask].mean(axis=0) - boid.velocity ) / boid.max_speed
-                    coh = ( nbr_pos[flock_mask].mean(axis=0) - boid.position ) / self.perception
-                else:
-                    ali = np.zeros(2)
-                    coh = np.zeros(2)
+                    if not in_range.any():
+                        continue
 
-                forces[i] = (sep * self.sep_weight
-                             + ali * self.ali_weight
-                             + coh * self.coh_weight)
+                    if sep_mask.any():
+                        sep = ( # Force fades to 0 at the edge of separation radius
+                            diff_s[sep_mask] / (d_s[sep_mask] + 1e-8)[:, None] *
+                            (1.0 - d_s[sep_mask] / self.separation)[:, None]
+
+                        ).sum(axis=0)
+                    else:
+                        sep = np.zeros(2)
+
+                    # Alignment + cohesion: only from medium-distance boids (NOT the close ones)
+                    if flock_mask.any():
+                        ali = (nbr_vel[same_idx][flock_mask].mean(axis=0) - boid.velocity ) / boid.max_speed
+                        coh = ( nbr_pos[same_idx][flock_mask].mean(axis=0) - boid.position ) / self.perception
+                    else:
+                        ali = np.zeros(2)
+                        coh = np.zeros(2)
+
+                    forces[i] = (sep * self.sep_weight
+                                    + ali * self.ali_weight
+                                    + coh * self.coh_weight)
+                    for k, j in enumerate(nbrs):
+                        other = self.boids[j]
+                        dist = dists[k]
+                        if dist == 0 or dist > self.perception:
+                            continue
+
+                        if boid.mode == "prey" and other.mode == "predator":
+                            # prey sees predatorL: FLEE (inverted cohesion, no alignment)
+                            flee = diffs[k] / (dist + 1e-8)
+                            forces[i] += flee * FLEE_WEIGHT
+                        elif boid.mode == "predator" and other.mode == "prey":
+                            # predator sees prey: CHASE (strong cohesion, alignment towards prey)
+                            chase = -diffs[k] / (dist + 1e-8)
+                            forces[i] += chase * CHASE_WEIGHT
         return forces
 
     def _boundary_force(self, boid: Boid) -> np.ndarray:
