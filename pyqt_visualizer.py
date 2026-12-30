@@ -1,5 +1,6 @@
+from operator import is_
 import sys
-from PyQt6.QtWidgets import QApplication, QGraphicsScene, QGraphicsTextItem, QGraphicsView, QLabel, QMainWindow, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QApplication, QCheckBox, QGraphicsScene, QGraphicsTextItem, QGraphicsView, QLabel, QMainWindow, QVBoxLayout, QWidget
 from PyQt6.QtCore import QTimer, Qt
 from PyQt6.QtGui import QBrush, QPen, QColor, QPainter, QFont
 from visualizer import Visualizer
@@ -37,16 +38,24 @@ class PyQtVisualizer(Visualizer):
         self.count_label.setStyleSheet("color: #ccc; font-size: 11px;")
         layout.addWidget(self.count_label)
 
+        self.toggle_btn = QCheckBox("Vanilla -> Predator")
+        self.toggle_btn.setStyleSheet("color: #ccc; font-size: 11px;")
+        self.toggle_btn.stateChanged.connect(self._toggle_vanilla)
+        layout.addWidget(self.toggle_btn)
+        self._vanilla_indices = [
+            vanilla for vanilla, boid in enumerate(self.flock.boids)  if boid.mode == "vanilla"
+        ]
         self.window.setCentralWidget(central)
 
         self.items = []
-        palette = {
+        self.palette = {
             "predator": QColor("#ff4444"),
             "prey": QColor("#4488ff"),
             "vanilla": QColor("#2ecc71")
         }
+
         for boid in self.flock.boids:
-            color = QColor(palette.get(boid.mode, QColor("#2ecc71")))
+            color = QColor(self.palette.get(boid.mode, QColor("#2ecc71")))
             item = self.scene.addEllipse(
                 boid.position[0] - self.boids_radius,
                 boid.position[1] - self.boids_radius,
@@ -90,3 +99,10 @@ class PyQtVisualizer(Visualizer):
         self.count_label.setText(
             f"Prey: {prey_alive}/{prey_total} | Pred: {pred_alive} | Vanilla: {vanilla_alive}",
         )
+
+    def _toggle_vanilla(self, state:int):
+        is_predator = bool(state)
+        for i in self._vanilla_indices:
+            boid = self.flock.boids[i]
+            boid.mode = "predator" if is_predator else "vanilla"
+            self.items[i].setBrush(QBrush(self.palette[boid.mode]))

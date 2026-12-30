@@ -8,7 +8,8 @@ CROSS_TIME = 40 #FRAMES TO CROSS THE WORLD AT MAX SPEED
 #------------------------------------------------------------------------
 
 def derive(boid_count = BOID_COUNT, world_size = WORLD_SIZE,
-    target_neighbors = TARGET_NEIGHBORS, cross_time = CROSS_TIME):
+    target_neighbors = TARGET_NEIGHBORS, cross_time = CROSS_TIME,
+    predator_count = None):
     world_area = world_size ** 2
     b_count = boid_count
 
@@ -19,8 +20,8 @@ def derive(boid_count = BOID_COUNT, world_size = WORLD_SIZE,
     separation = perception * 0.25
     boundary_margin = perception * 0.6
     boundary_weight = max_speed * 0.5 # can reverse in ~2 frames at the edge
-
-    predator_count = max(1, b_count // 30)
+    if predator_count is None:
+        predator_count = max(1, b_count // 30)
     vanilla_count = max(1, b_count // 10) # 10% regular boids
     prey_count  = b_count - predator_count - vanilla_count
 

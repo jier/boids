@@ -22,6 +22,8 @@ def parse_args():
         help="Frames to cross the world at max speed")
     parser.add_argument("--qt", action='store_true',
         help="Use PyQt visualizer (default: matplotlib)")
+    parser.add_argument("-p","--predators", type=int, default=None,
+        help="Initial predator count (default: auto 30%)")
 
     return parser.parse_args()
 
@@ -33,7 +35,8 @@ def main():
         boid_count = args.boids,
         world_size = args.size,
         target_neighbors = args.neighbors,
-        cross_time = args.cross_time
+        cross_time = args.cross_time,
+        predator_count=args.predators
     )
     flock= create_flock(
         count=cfg["BOID_COUNT"],
