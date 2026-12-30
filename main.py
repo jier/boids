@@ -4,6 +4,7 @@ from config import derive
 import numpy as np
 from initialization import create_flock
 from matplotlib_visualizer import MatPlotlibVisualizer
+from pyqt_visualizer import PyQtVisualizer
 
 
 def parse_args():
@@ -19,6 +20,9 @@ def parse_args():
         help="Target neighbors per boid (controls perception)")
     parser.add_argument("-c","--cross-time", type=int, default=40,
         help="Frames to cross the world at max speed")
+    parser.add_argument("--qt", action='store_true',
+        help="Use PyQt visualizer (default: matplotlib)")
+
     return parser.parse_args()
 
 
@@ -56,15 +60,17 @@ def main():
         exhausted_threshold=cfg["EXHAUSTED_THRESHOLD"],
         exhausted_speed_mult=cfg["EXHAUSTED_SPEED_MULT"],
     )
+    if args.qt:
+        viz  = PyQtVisualizer(flock=flock)
+    else:
+        viz = MatPlotlibVisualizer(flock=flock)
 
-    viz = MatPlotlibVisualizer(flock=flock)
     try:
         viz.start()
     except KeyboardInterrupt:
         print("\nSimulation stopped.")
     finally:
         viz.close()
-
 
 if __name__ == "__main__":
     main()
