@@ -1,5 +1,3 @@
-from turtle import speed
-
 import numpy as np
 from flock import Flock
 from boid import Boid
@@ -16,7 +14,8 @@ def _sample_uniform(count: int, lower_limits: np.ndarray, upper_limits: np.ndarr
     return lower_limits[:, np.newaxis] + np.random.rand(lower_limits.shape[0], count) * width[:, np.newaxis]
 
 def create_flock(
-        count: int, bounds: np.ndarray,
+        count: int,
+        bounds: np.ndarray,
         position_bounds: np.ndarray,
         velocity_bounds: np.ndarray,
         perception: float,
@@ -29,6 +28,15 @@ def create_flock(
         boundary_margin: int,
         composition: dict[str, int] | None,
         speed_mults: dict[str, float] | None,
+        flee_weight:float,
+        chase_weight: float,
+        variation: float,
+        catch_radius:float,
+        prey_health_drain: float,
+        predator_stamina_drain: float,
+        predator_stamina_regen: float,
+        exhausted_threshold:float,
+        exhausted_speed_mult:float
         ):
     """Setup Flock of Boids sampled uniformly"""
 
@@ -57,7 +65,11 @@ def create_flock(
                 velocities[:, i],
                 boid_type=mode,
                 max_speed=max_speed * mult,
-                perception_radius=perception)
+                perception_radius=perception,
+                variation=variation,
+                exhausted_speed_mult=exhausted_speed_mult,
+                exhausted_threshold=exhausted_threshold
+            )
         )
 
 
@@ -69,5 +81,11 @@ def create_flock(
         perception=perception,
         separation=separation,
         boundary_margin=boundary_margin,
-        boundary_weight=boundary_weight
+        boundary_weight=boundary_weight,
+        flee_weight=flee_weight,
+        chase_weight=chase_weight,
+        catch_radius=catch_radius,
+        prey_health_drain=prey_health_drain,
+        predator_stamina_drain=predator_stamina_drain,
+        predator_stamina_regen=predator_stamina_regen
         )

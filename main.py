@@ -1,21 +1,4 @@
-from config import (
-    ALIGNMENT_WEIGHT,
-    BOID_COUNT,
-    BOUNDARY_MARGIN,
-    BOUNDARY_WEIGHT,
-    COHESION_WEIGHT,
-    COMPOSITION,
-    MAX_SPEED,
-    PERCEPTION_RADIUS,
-    SEPARATION_RADIUS,
-    SEPARATION_WEIGHT,
-    SPEED_MULTS,
-    VELOCITY_LOWER,
-    VELOCITY_UPPER,
-    POSITION_LOWER,
-    POSITION_UPPER,
-    LIMITS,
-)
+from config import cfg
 import numpy as np
 from initialization import create_flock
 from matplotlib_visualizer import MatPlotlibVisualizer
@@ -23,22 +6,30 @@ from matplotlib_visualizer import MatPlotlibVisualizer
 
 def main():
 
-
     flock= create_flock(
-        count=BOID_COUNT,
-        bounds=LIMITS,
-        position_bounds=np.array([POSITION_LOWER, POSITION_UPPER]),
-        velocity_bounds=np.array([VELOCITY_LOWER, VELOCITY_UPPER]),
-        sep_weight=SEPARATION_WEIGHT,
-        ali_weight=ALIGNMENT_WEIGHT,
-        coh_weight=COHESION_WEIGHT,
-        perception=PERCEPTION_RADIUS,
-        separation=SEPARATION_RADIUS,
-        max_speed=MAX_SPEED,
-        boundary_margin=BOUNDARY_MARGIN,
-        boundary_weight=BOUNDARY_WEIGHT,
-        composition=COMPOSITION,
-        speed_mults=SPEED_MULTS
+        count=cfg["BOID_COUNT"],
+        bounds=cfg["LIMITS"],
+        position_bounds=np.array([cfg["POSITION_LOWER"], cfg["POSITION_UPPER"]]),
+        velocity_bounds=np.array([cfg["VELOCITY_LOWER"], cfg["VELOCITY_UPPER"]]),
+        sep_weight=cfg["SEPARATION_WEIGHT"],
+        ali_weight=cfg["ALIGNMENT_WEIGHT"],
+        coh_weight=cfg["COHESION_WEIGHT"],
+        perception=cfg["PERCEPTION_RADIUS"],
+        separation=cfg["SEPARATION_RADIUS"],
+        max_speed=cfg["MAX_SPEED"],
+        boundary_margin=cfg["BOUNDARY_MARGIN"],
+        boundary_weight=cfg["BOUNDARY_WEIGHT"],
+        composition=cfg["COMPOSITION"],
+        speed_mults=cfg["SPEED_MULTS"],
+        flee_weight=cfg["FLEE_WEIGHT"],
+        chase_weight=cfg["CHASE_WEIGHT"],
+        variation=cfg["VARIATION"],
+        catch_radius=cfg["CATCH_RADIUS"],
+        prey_health_drain=cfg["PREY_HEALTH_DRAIN"],
+        predator_stamina_drain=cfg["PREDATOR_STAMINA_DRAIN"],
+        predator_stamina_regen=cfg["PREDATOR_STAMINA_REGEN"],
+        exhausted_threshold=cfg["EXHAUSTED_THRESHOLD"],
+        exhausted_speed_mult=cfg["EXHAUSTED_SPEED_MULT"],
     )
 
     viz = MatPlotlibVisualizer(flock=flock)
