@@ -1,19 +1,20 @@
 import numpy as np
 
-#-------- MAIN KNOBS-----------------------------------------------------
+#-------- MAIN KNOBS TO TWIST -------------------------------------------
 BOID_COUNT = 100
 WORLD_SIZE = 240 # SQUARE WORLD (WORLD_SIZE, WORLD_SIZE)
 TARGET_NEIGHBORS = 15 # HOW MANY BOIDS EACH BOID SHOULD SEE ON AVERAGE
 CROSS_TIME = 40 #FRAMES TO CROSS THE WORLD AT MAX SPEED
 #------------------------------------------------------------------------
 
-def derive():
-    world_area = WORLD_SIZE ** 2
-    b_count = BOID_COUNT
+def derive(boid_count = BOID_COUNT, world_size = WORLD_SIZE,
+    target_neighbors = TARGET_NEIGHBORS, cross_time = CROSS_TIME):
+    world_area = world_size ** 2
+    b_count = boid_count
 
-    max_speed = WORLD_SIZE / CROSS_TIME #KNOB TO REGULATE, TOO FAST THEY WILL NOT FLOCK
+    max_speed = world_size / cross_time #KNOB TO REGULATE, TOO FAST THEY WILL NOT FLOCK
 
-    perception = np.sqrt(TARGET_NEIGHBORS * world_area/ (b_count* np.pi))
+    perception = np.sqrt(target_neighbors * world_area/ (b_count* np.pi))
 
     separation = perception * 0.25
     boundary_margin = perception * 0.6
@@ -26,7 +27,7 @@ def derive():
     predator_speed_mult = 1.1 # predators slightly faster
     prey_speed_mult = 0.9
 
-    # Catch: predator within this disstance drains prey health
+    # Catch: predator within this distance drains prey health
     # BOID_COUNT / PREY_HEALTH_DRAIN = number catches to kill e.g 100/45 = 3 catches to kill
     catch_radius = max_speed * 1.5
     prey_health_drain = 35.0

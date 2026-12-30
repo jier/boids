@@ -1,11 +1,36 @@
-from config import cfg
+import argparse
+import sys
+from config import derive
 import numpy as np
 from initialization import create_flock
 from matplotlib_visualizer import MatPlotlibVisualizer
 
 
-def main():
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description="Boids simulation - predator/prey/vanilla flocking",
+        formatter_class=argparse.ArgumentDefaultsHelpFormatter,
+    )
+    parser.add_argument("-n", "--boids", type=int, default=100,
+        help="Number of boids")
+    parser.add_argument("-s","--size", type=int, default=240,
+        help="World size (square, in px)")
+    parser.add_argument("-t","--neighbors", type=int, default=15,
+        help="Target neighbors per boid (controls perception)")
+    parser.add_argument("-c","--cross-time", type=int, default=40,
+        help="Frames to cross the world at max speed")
+    return parser.parse_args()
 
+
+def main():
+    args = parse_args()
+
+    cfg  = derive(
+        boid_count = args.boids,
+        world_size = args.size,
+        target_neighbors = args.neighbors,
+        cross_time = args.cross_time
+    )
     flock= create_flock(
         count=cfg["BOID_COUNT"],
         bounds=cfg["LIMITS"],
@@ -33,8 +58,12 @@ def main():
     )
 
     viz = MatPlotlibVisualizer(flock=flock)
-    viz.start()
-    viz.close()
+    try:
+        viz.start()
+    except KeyboardInterrupt:
+        print("\nSimulation stopped.")
+    finally:
+        viz.close()
 
 
 if __name__ == "__main__":

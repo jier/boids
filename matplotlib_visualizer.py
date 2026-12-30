@@ -1,4 +1,4 @@
-from cProfile import label
+import signal
 
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
@@ -11,6 +11,7 @@ from visualizer import Visualizer
 
 class MatPlotlibVisualizer(Visualizer):
     def __init__(self, flock: Flock) -> None:
+        self.anim = None
         self.flock = flock
         self.fig = plt.figure()
         self.ax = plt.axes(
@@ -48,10 +49,19 @@ class MatPlotlibVisualizer(Visualizer):
         )
 
     def start(self):
-        _ = FuncAnimation(self.fig, self._tick, interval=50)
+        self.anim = FuncAnimation(self.fig, self._tick, interval=50)
+        signal.signal(signal.SIGINT, self._on_interrupt)
         plt.show()
 
+    def _on_interrupt(self, signmu: int, frame):
+        self.anim.event_source.stop()
+        plt.close(self.fig)
     def close(self):
+        if self.anim is not None:
+            try:
+                self.anim.event_source.stop()
+            except (AttributeError, RuntimeError):
+                pass #handles the race condition when matplotlib already closes the animation
         plt.close(self.fig)
 
 
