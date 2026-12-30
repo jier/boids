@@ -48,7 +48,7 @@ class Flock:
                 continue
             boid.velocity += forces[i]
             boid.velocity += self._boundary_force(boid)
-            boid.velocity = np.clip(boid.velocity, -boid.max_speed, boid.max_speed)
+            boid.velocity = np.clip(boid.velocity, -boid.effective_max_speed, boid.effective_max_speed)
             boid.position += boid.velocity
             # wrap or bounce at self.bounds
             boid.position = np.clip(boid.position, 0, self.bounds)
@@ -101,11 +101,6 @@ class Flock:
 
                     sep_mask = (d_s < self.separation ) &  (d_s > 0)
                     flock_mask = (d_s < self.perception ) & (d_s > self.separation)
-
-                    in_range = (d_s < self.perception) & (d_s > 0)
-
-                    if not in_range.any():
-                        continue
 
                     if sep_mask.any():
                         sep = ( # Force fades to 0 at the edge of separation radius
@@ -171,7 +166,7 @@ class Flock:
             if boid.is_chasing:
                 boid.stamina = max(0.0, boid.stamina - self.stamina_drain)
             else:
-                boid.stamina = min(100.0, boid.stamina + self.stamina_drain)
+                boid.stamina = min(100.0, boid.stamina + self.stamina_regen)
 
             # Account Catch states
             for j, other in enumerate(self.boids):

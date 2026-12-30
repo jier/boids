@@ -23,7 +23,7 @@ def parse_args():
     parser.add_argument("--qt", action='store_true',
         help="Use PyQt visualizer (default: matplotlib)")
     parser.add_argument("-p","--predators", type=int, default=None,
-        help="Initial predator count (default: auto 30%)")
+        help="Initial predator count (default: auto 3%%)")
 
     return parser.parse_args()
 
